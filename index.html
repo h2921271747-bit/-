@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7356e8">
+  <meta name="description" content="免费随机密码、账号名、中文姓名与英文姓名生成工具。账号名支持自选大小写字母、数字和符号，支持批量生成、复制与 TXT 导出，在浏览器本地完成。">
+  <title>随心生成 · 随机密码、账号名与名字生成器</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7.5 7.5h.01M16.5 7.5h.01M12 12h.01M7.5 16.5h.01M16.5 16.5h.01" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="m12 12 8 8m-4-4 3-3m-6 0 3-3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+  <symbol id="i-account" viewBox="0 0 24 24"><circle cx="11" cy="12" r="4"/><path d="M15 8v6a3 3 0 0 0 6 0v-2a9 9 0 1 0-4 7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 3 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 1)"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+</defs></svg>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./" aria-label="随心生成首页"><span class="brand-mark"><svg><use href="#i-dice"/></svg></span><span>随心生成<span class="brand-en">RANDOM STUDIO</span></span></a>
+    <nav aria-label="顶部导航"><a href="#guide">使用指南</a><span class="nav-divider"></span><span class="local-badge"><svg><use href="#i-shield"/></svg>浏览器本地生成</span></nav>
+  </div>
+</header>
+<main class="page-shell">
+  <section class="intro" aria-labelledby="page-title">
+    <div><span class="eyebrow"><span></span>一点随机，无限可能</span><h1 id="page-title">让随机，<span>刚刚好。</span></h1><p>一个顺手的工具，为你生成密码、账号名与名字。</p></div>
+    <div class="intro-art" aria-hidden="true"><div class="art-grid"></div><div class="art-tile art-key"><svg><use href="#i-key"/></svg></div><div class="art-line"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-tile art-dice"><svg><use href="#i-dice"/></svg></div><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✦</span></div>
+  </section>
+  <div class="workspace">
+    <div class="mode-bar" role="tablist" aria-label="生成类型">
+      <button id="password-tab" class="mode-tab active" role="tab" aria-label="随机密码" aria-selected="true" aria-controls="password-panel" data-mode="password"><svg><use href="#i-key"/></svg><span>随机密码</span><small>PASSWORD</small></button>
+      <button id="account-tab" class="mode-tab" role="tab" aria-label="随机账号" aria-selected="false" aria-controls="account-panel" data-mode="account" tabindex="-1"><svg><use href="#i-account"/></svg><span>随机账号</span><small>ACCOUNT</small></button>
+      <button id="name-tab" class="mode-tab" role="tab" aria-label="随机名字" aria-selected="false" aria-controls="name-panel" data-mode="name" tabindex="-1"><svg><use href="#i-user"/></svg><span>随机名字</span><small>NAME & USERNAME</small></button>
+      <span class="mode-caption">给每一次生成，多一点可能</span>
+    </div>
+    <div class="generator-grid">
+      <aside class="settings card">
+        <div class="card-heading"><h2>生成设置</h2><button class="text-button" id="reset-settings">恢复默认</button></div>
+        <div id="password-panel" role="tabpanel" aria-labelledby="password-tab">
+          <div class="field length-field"><div class="field-heading"><label for="password-length">密码长度</label><div class="length-number"><input id="password-length" type="number" min="4" max="64" value="16" inputmode="numeric"><span>位</span></div></div><input id="length-slider" aria-label="密码长度滑块" type="range" min="4" max="64" value="16"><div class="range-labels"><span>4 位</span><span>64 位</span></div><div class="preset-row" aria-label="常用密码长度"><button data-length="12">12 位</button><button class="selected" data-length="16">16 位</button><button data-length="24">24 位</button><button data-length="32">32 位</button></div></div>
+          <fieldset class="field character-field"><legend>包含字符</legend><div class="character-grid">
+            <label class="character-option"><input type="checkbox" id="upper" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>ABC</b><small>大写字母</small></span></label>
+            <label class="character-option"><input type="checkbox" id="lower" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>abc</b><small>小写字母</small></span></label>
+            <label class="character-option"><input type="checkbox" id="digits" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>123</b><small>数字</small></span></label>
+            <label class="character-option"><input type="checkbox" id="symbols" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>#$&</b><small>特殊符号</small></span></label>
+          </div></fieldset>
+          <label class="switch-row"><span>排除易混淆字符<small>如 I、l、1、O、o、0</small></span><input type="checkbox" id="exclude-similar" class="switch" checked></label>
+          <details class="advanced"><summary>自定义排除字符</summary><label for="exclude-characters" class="sr-only">要排除的字符</label><input class="text-input" id="exclude-characters" maxlength="128" placeholder="输入不想出现的字符，如 @ / &quot;"><p>这里的字符不会出现在新密码中。</p></details>
+        </div>
+        <div id="account-panel" role="tabpanel" aria-labelledby="account-tab" hidden>
+          <div class="field length-field"><div class="field-heading"><label for="account-length">账号名长度</label><div class="length-number"><input id="account-length" type="number" min="4" max="64" value="12" inputmode="numeric"><span>位</span></div></div><input id="account-length-slider" aria-label="账号名长度滑块" type="range" min="4" max="64" value="12"><div class="range-labels"><span>4 位</span><span>64 位</span></div><div class="preset-row" aria-label="常用账号名长度"><button data-account-length="8">8 位</button><button class="selected" data-account-length="12">12 位</button><button data-account-length="16">16 位</button><button data-account-length="20">20 位</button></div></div>
+          <fieldset class="field character-field"><legend>包含字符</legend><div class="character-grid">
+            <label class="character-option"><input type="checkbox" id="account-upper"><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>ABC</b><small>大写字母</small></span></label>
+            <label class="character-option"><input type="checkbox" id="account-lower" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>abc</b><small>小写字母</small></span></label>
+            <label class="character-option"><input type="checkbox" id="account-digits" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>123</b><small>数字</small></span></label>
+            <label class="character-option"><input type="checkbox" id="account-symbols"><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>_.-</b><small>符号</small></span></label>
+          </div></fieldset>
+          <div class="field account-symbol-field" id="account-symbol-field" hidden><label for="account-symbol-characters">允许使用的符号</label><input class="text-input" id="account-symbol-characters" value="_.-" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="account-symbol-hint"><p id="account-symbol-hint" class="input-hint">可自行修改，例如 _ . - @；请勿输入空格。</p></div>
+          <label class="switch-row" id="account-first-letter-row"><span>首位使用字母<small id="account-first-letter-hint">适配常见账号格式</small></span><input type="checkbox" id="account-first-letter" class="switch" checked></label>
+          <label class="switch-row"><span>排除易混淆字符<small>如 I、l、1、O、o、0</small></span><input type="checkbox" id="account-exclude-similar" class="switch" checked></label>
+          <div class="name-note"><svg><use href="#i-info"/></svg><p>每个勾选的字符类型都会包含。平台允许的字符不同，请按注册要求选择。</p></div>
+        </div>
+        <div id="name-panel" role="tabpanel" aria-labelledby="name-tab" hidden>
+          <fieldset class="field"><legend>名字类型</legend><div class="kind-switch" aria-label="名字类型"><label><input type="radio" name="name-kind" value="zh" checked><span>中文姓名</span></label><label><input type="radio" name="name-kind" value="en"><span>英文姓名</span></label><label><input type="radio" name="name-kind" value="username"><span>用户名</span></label></div></fieldset>
+          <div class="field" data-kinds="zh username"><label for="name-style">名字风格</label><select id="name-style"><option value="modern">简洁自然</option><option value="classic">文艺古典</option><option value="cute">轻松可爱</option></select></div>
+          <div class="field" data-kinds="zh"><label for="surname">指定姓氏 <span class="optional">选填</span></label><input class="text-input" id="surname" placeholder="留空随机，支持「欧阳」等复姓" maxlength="4" autocomplete="off"></div>
+          <div class="two-fields"><div class="field" data-kinds="zh en"><label for="name-gender">名字倾向</label><select id="name-gender"><option value="any">不限</option><option value="male">偏男性</option><option value="female">偏女性</option></select></div><div class="field" data-kinds="zh"><label for="name-length">名字字数</label><select id="name-length"><option value="3">双字名</option><option value="2">单字名</option></select></div></div>
+          <div class="two-fields"><div class="field" data-kinds="username"><label for="name-separator">单词分隔符</label><select id="name-separator"><option value="">无</option><option value="_">下划线 _</option><option value="-">短横线 -</option><option value=".">点 .</option></select></div><div class="field" data-kinds="username"><label for="name-digits">数字后缀</label><select id="name-digits"><option value="0">不添加</option><option value="2">2 位数字</option><option value="4" selected>4 位数字</option></select></div></div>
+          <div class="name-note"><svg><use href="#i-info"/></svg><p id="name-note-text">从精选汉字中随机组合，寻找一个合心意的名字。</p></div>
+        </div>
+        <div class="batch-field field"><div class="field-heading"><label for="batch-count">生成数量</label><span class="field-hint">最多 100 个</span></div><div class="batch-row"><div class="stepper"><button id="count-minus" aria-label="减少生成数量">−</button><input id="batch-count" aria-label="生成数量" type="number" min="1" max="100" value="5" inputmode="numeric"><button id="count-plus" aria-label="增加生成数量">+</button></div><div class="count-presets"><button data-count="5" class="selected">5 个</button><button data-count="10">10 个</button><button data-count="20">20 个</button></div></div></div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <button class="primary-button" id="generate"><svg><use href="#i-refresh"/></svg><span>生成随机密码</span></button><div class="keyboard-hint">每一次点击，都是全新的组合<span class="shortcut"> <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span></div>
+      </aside>
+      <section class="results card" aria-labelledby="results-title">
+        <div class="results-header"><div><div class="result-title-row"><h2 id="results-title">生成结果</h2><span id="result-count" class="count-badge">5</span></div><p id="result-subtitle">属于你的随机组合，点击即可复制。</p></div><button class="icon-button" id="toggle-visibility" aria-label="隐藏密码" aria-pressed="false" title="隐藏密码"><svg><use href="#i-eye"/></svg></button></div>
+        <div class="results-toolbar"><div class="result-type"><span id="result-kind-label">随机密码</span><span class="toolbar-separator"></span><span id="result-meta">16 位 · 4 类字符</span></div><div class="toolbar-actions"><button id="copy-all"><svg><use href="#i-copy"/></svg>复制全部</button><button id="export"><svg><use href="#i-download"/></svg>导出 TXT</button></div></div>
+        <div id="settings-changed" class="changed-notice" role="status" hidden>设置已更改，点击生成按钮应用新规则。</div>
+        <div class="results-list" id="results-list" aria-label="生成结果列表"></div>
+        <div class="result-bottom"><span><svg><use href="#i-check"/></svg><span id="result-summary">本批结果互不重复</span></span><button id="regenerate" class="text-button"><svg><use href="#i-refresh"/></svg>换一批</button></div>
+        <div class="privacy-note"><span class="privacy-icon"><svg><use href="#i-shield"/></svg></span><div><b>随机在这里发生，隐私也留在这里。</b><p>生成结果不上传、不自动保存，刷新页面即清除。</p></div></div>
+      </section>
+    </div>
+    <div class="trust-strip"><span><svg><use href="#i-shield"/></svg>Web Crypto 安全随机</span><span><svg><use href="#i-copy"/></svg>批量生成与一键复制</span><span><svg><use href="#i-dice"/></svg>无需注册 · 即开即用</span></div>
+  </div>
+  <section class="guide" id="guide" aria-labelledby="guide-title"><div class="guide-heading"><h2 id="guide-title">简单几步，轻松生成</h2><p>把琐碎交给随机，把选择留给自己。</p></div><div class="guide-grid"><article><span class="guide-icon"><svg><use href="#i-key"/></svg></span><h3>按你的规则来</h3><p>设置密码或账号名的长度与字符类型，或挑选喜欢的名字风格。</p></article><article><span class="guide-icon"><svg><use href="#i-refresh"/></svg></span><h3>总有新的灵感</h3><p>一次生成最多 100 个结果，不满意就再换一批。</p></article><article><span class="guide-icon"><svg><use href="#i-copy"/></svg></span><h3>顺手复制带走</h3><p>单个复制、整批复制，或导出 TXT 文件留存。</p></article></div><div class="help-note"><svg><use href="#i-info"/></svg><p>重要账号可选择 16 位或更长的密码，并为不同账号使用不同密码。名字仅供灵感参考，账号名是否可注册需在相应平台确认。复制和导出的内容请自行妥善保管。</p></div></section>
+</main>
+<footer><div><span class="footer-brand">随心生成</span><span>一点随机，让生活简单一点。</span></div><span>在你的浏览器里，安心生成。</span></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><svg><use href="#i-check"/></svg><span></span></div>
+<dialog id="copy-dialog"><div class="dialog-heading"><h2>手动复制</h2><button class="icon-button" id="close-copy-dialog" aria-label="关闭">×</button></div><p>当前浏览器未允许自动复制，请选中下方内容复制。</p><textarea id="manual-copy" readonly aria-label="待复制内容"></textarea><button class="primary-button" id="select-copy-text">全选内容</button></dialog>
+</body>
+</html>
