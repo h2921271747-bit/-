@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#7356e8">
+  <meta name="theme-color" content="#687348">
   <meta name="description" content="免费随机密码、账号名、中文姓名与英文姓名生成工具。账号名支持自选大小写字母、数字和符号，支持批量生成、复制与 TXT 导出，在浏览器本地完成。">
-  <title>随心生成 · 随机密码、账号名与名字生成器</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <title>让我看看怎么个事 · 随机密码、账号名与名字生成器</title>
+  <link rel="icon" href="./brand-cat.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="./brand-cat.jpg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -27,7 +28,7 @@
 </defs></svg>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="./" aria-label="随心生成首页"><span class="brand-mark"><svg><use href="#i-dice"/></svg></span><span>随心生成<span class="brand-en">RANDOM STUDIO</span></span></a>
+    <a class="brand" href="./" aria-label="让我看看怎么个事首页"><span class="brand-mark"><img src="./brand-cat.jpg" alt="猫咪 Logo" width="42" height="42"></span><span>让我看看怎么个事<span class="brand-en">密码 · 账号 · 名字</span></span></a>
     <nav aria-label="顶部导航"><a href="#guide">使用指南</a><span class="nav-divider"></span><span class="local-badge"><svg><use href="#i-shield"/></svg>浏览器本地生成</span></nav>
   </div>
 </header>
@@ -95,7 +96,7 @@
   </div>
   <section class="guide" id="guide" aria-labelledby="guide-title"><div class="guide-heading"><h2 id="guide-title">简单几步，轻松生成</h2><p>把琐碎交给随机，把选择留给自己。</p></div><div class="guide-grid"><article><span class="guide-icon"><svg><use href="#i-key"/></svg></span><h3>按你的规则来</h3><p>设置密码或账号名的长度与字符类型，或挑选喜欢的名字风格。</p></article><article><span class="guide-icon"><svg><use href="#i-refresh"/></svg></span><h3>总有新的灵感</h3><p>一次生成最多 100 个结果，不满意就再换一批。</p></article><article><span class="guide-icon"><svg><use href="#i-copy"/></svg></span><h3>顺手复制带走</h3><p>单个复制、整批复制，或导出 TXT 文件留存。</p></article></div><div class="help-note"><svg><use href="#i-info"/></svg><p>重要账号可选择 16 位或更长的密码，并为不同账号使用不同密码。名字仅供灵感参考，账号名是否可注册需在相应平台确认。复制和导出的内容请自行妥善保管。</p></div></section>
 </main>
-<footer><div><span class="footer-brand">随心生成</span><span>一点随机，让生活简单一点。</span></div><span>在你的浏览器里，安心生成。</span></footer>
+<footer><div><span class="footer-brand">让我看看怎么个事</span><span>一点随机，让生活简单一点。</span></div><span>在你的浏览器里，安心生成。</span></footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden><svg><use href="#i-check"/></svg><span></span></div>
 <dialog id="copy-dialog"><div class="dialog-heading"><h2>手动复制</h2><button class="icon-button" id="close-copy-dialog" aria-label="关闭">×</button></div><p>当前浏览器未允许自动复制，请选中下方内容复制。</p><textarea id="manual-copy" readonly aria-label="待复制内容"></textarea><button class="primary-button" id="select-copy-text">全选内容</button></dialog>
 </body>

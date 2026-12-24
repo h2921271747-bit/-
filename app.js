@@ -299,7 +299,7 @@ $('export').addEventListener('click', () => {
   link.href = url;
   const date = new Date();
   const stamp = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}-${String(date.getHours()).padStart(2, '0')}${String(date.getMinutes()).padStart(2, '0')}${String(date.getSeconds()).padStart(2, '0')}`;
-  link.download = `随心生成-${resultLabel(state.config)}-${stamp}.txt`;
+  link.download = `让我看看怎么个事-${resultLabel(state.config)}-${stamp}.txt`;
   document.body.append(link);
   link.click();
   link.remove();
