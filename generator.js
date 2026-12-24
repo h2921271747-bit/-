@@ -6,6 +6,31 @@ const PASSWORD_GROUPS = [
   ['symbols', '符号', '!@#$%^&*()-_=+[]{};:,.?/\\|~`<>\'"'],
 ];
 const SIMILAR_CHARACTERS = 'Il1Oo0|`';
+// Whole, untoned Mandarin syllables. These are assembled locally, not transliterated identities.
+const PINYIN_SYLLABLES = Array.from(new Set(('a e o ai ei ao ou an en ang eng er ' +
+  'ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu ' +
+  'pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pu ' +
+  'ma mai man mang mao mei men meng mi mian miao mie min ming mo mou mu ' +
+  'fa fan fang fei fen feng fo fou fu ' +
+  'da dai dan dang dao de deng di dian diao die ding dong dou du duan dui dun duo ' +
+  'ta tai tan tang tao te teng ti tian tiao tie ting tong tou tu tuan tui tun tuo ' +
+  'na nai nan nang nao ne nei nen neng ni nian niang niao nie nin ning niu nong nou nu nuan nuo ' +
+  'la lai lan lang lao le lei leng li lian liang liao lie lin ling liu long lou lu luan lun luo ' +
+  'ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo ' +
+  'ka kai kan kang kao ke ken keng kong kou ku kua kuai kuan kuang kui kun kuo ' +
+  'ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo ' +
+  'ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun ' +
+  'qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun ' +
+  'xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun ' +
+  'zha zhai zhan zhang zhao zhe zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo ' +
+  'cha chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo ' +
+  'sha shai shan shang shao she shei shen sheng shi shou shu shua shuai shuan shuang shui shun shuo ' +
+  'ran rang rao re ren reng ri rong rou ru ruan rui run ruo ' +
+  'za zai zan zang zao ze zei zen zeng zi zong zou zu zuan zui zun zuo ' +
+  'ca cai can cang cao ce cen ceng ci cong cou cu cuan cui cun cuo ' +
+  'sa sai san sang sao se sen seng si song sou su suan sui sun suo ' +
+  'ya yan yang yao ye yi yin ying yong you yu yuan yue yun ' +
+  'wa wai wan wang wei wen weng wo wu').split(' ')));
 const SEPARATORS = ['', '_', '-', '.'];
 const DEFAULT_SURNAMES = Array.from('赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜戚谢邹喻柏水窦章云苏潘葛奚范彭郎鲁韦马苗方俞任袁柳鲍史唐费廉岑薛雷贺倪汤滕殷罗毕郝邬安常乐于傅皮卞齐康伍余元卜顾孟平黄和穆萧尹姚邵湛汪祁毛禹狄米贝明臧计伏成戴谈宋茅庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路娄江童颜郭梅盛林刁钟徐邱骆高夏蔡田樊胡凌霍虞万支柯管卢莫房解应宗丁宣邓郁单杭洪包左石崔吉龚程邢裴陆荣翁荀羊惠甄曲封储靳段富巫乌焦巴弓牧山谷车侯全班仰秋仲伊宫宁仇栾甘厉祖武符刘景詹束龙叶幸司韶郜黎蓟薄印宿白怀蒲邰从鄂索咸籍赖卓蔺屠蒙池乔阴胥苍闻莘党翟谭贡劳姬申扶堵冉宰郦雍桑桂濮牛寿通边扈燕冀郏浦尚农温别庄晏柴瞿阎充慕连茹习宦艾鱼容向古易慎戈廖庾终暨居衡步都耿满弘匡国文寇广禄阙东殳沃利蔚越夔隆师巩厍聂晁勾敖融冷訾辛阚那简饶空曾毋沙乜养鞠须丰巢关蒯相查后荆红游竺权逯盖益桓公').concat(['欧阳', '司马', '上官', '诸葛', '夏侯', '东方', '皇甫', '南宫', '慕容', '令狐']);
 
@@ -94,6 +119,78 @@ function pick(values) {
   return values[secureRandomInteger(values.length)];
 }
 
+function formatOptions(options) {
+  const format = oneOf(option(options.format, 'random'), ['random', 'pinyin'], '生成方式');
+  const capitalizeFirst = option(options.capitalizeFirst, false);
+  if (typeof capitalizeFirst !== 'boolean') throw new Error('首字母大写选项必须为布尔值。');
+  return { format, capitalizeFirst };
+}
+
+function symbolPool(source, label) {
+  if (typeof source !== 'string' || !source.length || /[^\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(source)) {
+    throw new Error(`${label}符号请填写 ASCII 可见标点，不能包含字母、数字、空白或中文。`);
+  }
+  return Array.from(new Set(source));
+}
+
+function generatePinyin({ length, count, excluded, capitalizeFirst, symbolCharacters, label }) {
+  const digits = Array.from('0123456789').filter((character) => !excluded.has(character));
+  if (!digits.length) throw new Error('数字已被全部排除，请修改排除字符。');
+  const symbols = symbolPool(symbolCharacters, label).filter((character) => !excluded.has(character));
+  if (!symbols.length) throw new Error('末位符号已被全部排除，请修改符号或排除字符。');
+  const allowed = (value) => Array.from(value).every((character) => !excluded.has(character));
+  const syllables = PINYIN_SYLLABLES.filter(allowed);
+  const firstSyllables = PINYIN_SYLLABLES.map((syllable) => capitalizeFirst ? syllable[0].toUpperCase() + syllable.slice(1) : syllable).filter(allowed);
+  // Each reachable length records a minimum whole-syllable composition and its capacity.
+  // Reserving the digit block and final symbol bounds this table to at most 62 letters.
+  const maximumPrefix = length - 2;
+  const minimum = Array(maximumPrefix + 1).fill(Infinity);
+  const ways = Array(maximumPrefix + 1).fill(0);
+  minimum[0] = 0;
+  ways[0] = 1;
+  for (let size = 1; size <= maximumPrefix; size += 1) {
+    for (const syllable of syllables) {
+      if (syllable.length > size) continue;
+      const candidate = minimum[size - syllable.length] + 1;
+      if (candidate < minimum[size]) {
+        minimum[size] = candidate;
+        ways[size] = ways[size - syllable.length];
+      } else if (Number.isFinite(candidate) && candidate === minimum[size]) {
+        ways[size] += ways[size - syllable.length];
+      }
+    }
+  }
+  const desiredPrefix = length - 1 - Math.max(1, Math.round((length - 1) / 3));
+  let prefixLength = 0;
+  let firstChoices = [];
+  for (let size = 1; size <= maximumPrefix; size += 1) {
+    const choices = firstSyllables.filter((syllable) => syllable.length <= size && Number.isFinite(minimum[size - syllable.length]));
+    if (choices.length && (!prefixLength || Math.abs(size - desiredPrefix) < Math.abs(prefixLength - desiredPrefix))) {
+      prefixLength = size;
+      firstChoices = choices;
+    }
+  }
+  if (!prefixLength) throw new Error('当前长度和排除字符无法组成完整拼音，请增加长度或放宽排除字符。');
+  const syllableCount = Math.min(...firstChoices.map((syllable) => minimum[prefixLength - syllable.length] + 1));
+  firstChoices = firstChoices.filter((syllable) => minimum[prefixLength - syllable.length] + 1 === syllableCount);
+  const digitCount = length - prefixLength - 1;
+  const prefixCapacity = firstChoices.reduce((sum, syllable) => sum + ways[prefixLength - syllable.length], 0);
+  const capacity = prefixCapacity * (digits.length ** digitCount) * symbols.length;
+  return uniqueValues(() => {
+    let prefix = pick(firstChoices);
+    let remaining = prefixLength - prefix.length;
+    while (remaining > 0) {
+      const choices = syllables.filter((syllable) => syllable.length <= remaining && minimum[remaining - syllable.length] + 1 === minimum[remaining]);
+      const next = pick(choices);
+      prefix += next;
+      remaining -= next.length;
+    }
+    let digitBlock = '';
+    for (let index = 0; index < digitCount; index += 1) digitBlock += pick(digits);
+    return prefix + digitBlock + pick(symbols);
+  }, count, label, capacity);
+}
+
 function uniqueValues(create, count, label, capacity = Infinity) {
   if (count > capacity) {
     throw new Error(`当前选项最多只能生成 ${capacity} 个不同的${label}，请减少数量或放宽选项。`);
@@ -111,6 +208,7 @@ function uniqueValues(create, count, label, capacity = Infinity) {
 
 export function generatePasswords(options = {}) {
   checkOptions(options);
+  const { format, capitalizeFirst } = formatOptions(options);
   const length = integer(option(options.length, 16), 4, 64, '密码长度');
   const count = integer(option(options.count, 5), 1, 100, '生成数量');
   const excludeSimilar = option(options.excludeSimilar, true);
@@ -118,7 +216,15 @@ export function generatePasswords(options = {}) {
   const exclude = option(options.exclude, '');
   if (typeof exclude !== 'string') throw new Error('自定义排除字符必须为文本。');
   const excluded = new Set(Array.from(exclude + (excludeSimilar ? SIMILAR_CHARACTERS : '')));
+  for (const [key, label] of PASSWORD_GROUPS) {
+    if (typeof option(options[key], true) !== 'boolean') throw new Error(`${label}选项必须为布尔值。`);
+  }
+  if (format === 'pinyin') {
+    return generatePinyin({ length, count, excluded, capitalizeFirst, symbolCharacters: option(options.symbolCharacters, PASSWORD_GROUPS[3][2]), label: '密码' });
+  }
+  if (capitalizeFirst && options.upper === false) throw new Error('首字母大写需要勾选大写字母。');
   const groups = [];
+  let uppercase = [];
   for (const [key, label, characters] of PASSWORD_GROUPS) {
     const enabled = option(options[key], true);
     if (typeof enabled !== 'boolean') throw new Error(`${label}选项必须为布尔值。`);
@@ -126,33 +232,46 @@ export function generatePasswords(options = {}) {
     const allowed = Array.from(characters).filter((character) => !excluded.has(character));
     if (!allowed.length) throw new Error(`${label}已被全部排除，请修改排除字符或取消该字符组。`);
     groups.push(allowed);
+    if (key === 'upper') uppercase = allowed;
   }
   if (!groups.length) throw new Error('请至少选择一种密码字符类型。');
   if (length < groups.length) throw new Error('密码长度不足以包含所有选定字符类型。');
   const pool = groups.flat();
   const create = () => {
-    const characters = groups.map((group) => pick(group));
-    while (characters.length < length) characters.push(pick(pool));
+    const first = capitalizeFirst ? pick(uppercase) : '';
+    const characters = groups.filter((group) => !first || !group.includes(first)).map((group) => pick(group));
+    while (characters.length + first.length < length) characters.push(pick(pool));
     for (let index = characters.length - 1; index > 0; index -= 1) {
       const swapIndex = secureRandomInteger(index + 1);
       [characters[index], characters[swapIndex]] = [characters[swapIndex], characters[index]];
     }
-    return characters.join('');
+    return first + characters.join('');
   };
-  return uniqueValues(create, count, '密码', pool.length ** length);
+  const capacity = capitalizeFirst ? uppercase.length * (pool.length ** (length - 1)) : pool.length ** length;
+  return uniqueValues(create, count, '密码', capacity);
 }
 
 export function generateAccounts(options = {}) {
   checkOptions(options);
+  const { format, capitalizeFirst } = formatOptions(options);
   const length = integer(option(options.length, 12), 4, 64, '账号名长度');
   const count = integer(option(options.count, 5), 1, 100, '生成数量');
   const excludeSimilar = option(options.excludeSimilar, true);
   const startWithLetter = option(options.startWithLetter, true);
   if (typeof excludeSimilar !== 'boolean') throw new Error('排除相似字符选项必须为布尔值。');
   if (typeof startWithLetter !== 'boolean') throw new Error('字母开头选项必须为布尔值。');
+  for (const [key, label] of PASSWORD_GROUPS) {
+    if (typeof option(options[key], key === 'lower' || key === 'digits') !== 'boolean') throw new Error(`${label}选项必须为布尔值。`);
+  }
+  if (format === 'pinyin') {
+    const excluded = new Set(excludeSimilar ? Array.from(SIMILAR_CHARACTERS) : []);
+    return generatePinyin({ length, count, excluded, capitalizeFirst, symbolCharacters: option(options.symbolCharacters, '_.-'), label: '账号名' });
+  }
+  if (capitalizeFirst && !option(options.upper, false)) throw new Error('首字母大写需要勾选大写字母。');
 
   const groups = [];
   const letters = [];
+  let uppercase = [];
   for (const [key, label, characters] of PASSWORD_GROUPS) {
     const enabled = option(options[key], key === 'lower' || key === 'digits');
     if (typeof enabled !== 'boolean') throw new Error(`${label}选项必须为布尔值。`);
@@ -160,21 +279,20 @@ export function generateAccounts(options = {}) {
     let source = characters;
     if (key === 'symbols') {
       source = option(options.symbolCharacters, '_.-');
-      if (typeof source !== 'string' || !source.length || /[^\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(source)) {
-        throw new Error('账号名符号请填写 ASCII 可见标点，不能包含字母、数字、空白或中文。');
-      }
+      symbolPool(source, '账号名');
     }
     const allowed = Array.from(new Set(source)).filter((character) => !excludeSimilar || !SIMILAR_CHARACTERS.includes(character));
     if (!allowed.length) throw new Error(`${label}已被全部排除，请修改符号或关闭排除相似字符。`);
     groups.push(allowed);
     if (key === 'upper' || key === 'lower') letters.push(...allowed);
+    if (key === 'upper') uppercase = allowed;
   }
   if (!groups.length) throw new Error('请至少选择一种账号名字符类型。');
   if (startWithLetter && !letters.length) throw new Error('字母开头需要勾选大写字母或小写字母；生成纯数字或纯符号账号名时请关闭字母开头。');
 
   const pool = groups.flat();
   const create = () => {
-    const first = startWithLetter ? pick(letters) : '';
+    const first = capitalizeFirst ? pick(uppercase) : startWithLetter ? pick(letters) : '';
     // A leading letter already fulfills its own group; reserve one of every other group.
     const characters = groups.filter((group) => !first || !group.includes(first)).map((group) => pick(group));
     while (characters.length + first.length < length) characters.push(pick(pool));
@@ -184,7 +302,8 @@ export function generateAccounts(options = {}) {
     }
     return first + characters.join('');
   };
-  const capacity = startWithLetter ? letters.length * (pool.length ** (length - 1)) : pool.length ** length;
+  const prefixLetters = capitalizeFirst ? uppercase : startWithLetter ? letters : [];
+  const capacity = prefixLetters.length ? prefixLetters.length * (pool.length ** (length - 1)) : pool.length ** length;
   return uniqueValues(create, count, '账号名', capacity);
 }
 

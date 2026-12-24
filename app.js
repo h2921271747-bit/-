@@ -1,4 +1,4 @@
-import { generatePasswords, generateNames, generateAccounts } from './generator.js';
+import { generatePasswords, generateNames, generateAccounts } from './generator.js?v=20261224-pinyin1';
 
 const $ = (id) => document.getElementById(id);
 const state = { mode: 'password', values: [], config: null, hidden: false, toastTimer: null };
@@ -21,10 +21,10 @@ function currentKind() {
 function readConfig() {
   const count = Number($('batch-count').value);
   if (state.mode === 'password') {
-    return { mode: state.mode, count, length: Number($('password-length').value), upper: $('upper').checked, lower: $('lower').checked, digits: $('digits').checked, symbols: $('symbols').checked, excludeSimilar: $('exclude-similar').checked, exclude: $('exclude-characters').value };
+    return { mode: state.mode, count, length: Number($('password-length').value), format: $('password-format').value, capitalizeFirst: $('password-capitalize-first').checked, symbolCharacters: $('password-ending-symbols').value, upper: $('upper').checked, lower: $('lower').checked, digits: $('digits').checked, symbols: $('symbols').checked, excludeSimilar: $('exclude-similar').checked, exclude: $('exclude-characters').value };
   }
   if (state.mode === 'account') {
-    return { mode: state.mode, count, length: Number($('account-length').value), upper: $('account-upper').checked, lower: $('account-lower').checked, digits: $('account-digits').checked, symbols: $('account-symbols').checked, symbolCharacters: $('account-symbol-characters').value, startWithLetter: $('account-first-letter').checked && !$('account-first-letter').disabled, excludeSimilar: $('account-exclude-similar').checked };
+    return { mode: state.mode, count, length: Number($('account-length').value), format: $('account-format').value, capitalizeFirst: $('account-capitalize-first').checked, upper: $('account-upper').checked, lower: $('account-lower').checked, digits: $('account-digits').checked, symbols: $('account-symbols').checked, symbolCharacters: $('account-symbol-characters').value, startWithLetter: $('account-first-letter').checked && !$('account-first-letter').disabled, excludeSimilar: $('account-exclude-similar').checked };
   }
   const kind = currentKind();
   return { mode: state.mode, count, kind, style: kind === 'en' ? 'modern' : $('name-style').value, gender: $('name-gender').value, surname: $('surname').value, nameLength: Number($('name-length').value), separator: $('name-separator').value, digitCount: Number($('name-digits').value) };
@@ -43,12 +43,26 @@ function syncLength() {
   }
 }
 
-function updateAccountFields() {
-  $('account-symbol-field').hidden = !$('account-symbols').checked;
+function updateGenerationFields() {
+  for (const mode of ['password', 'account']) {
+    const pinyin = $(`${mode}-format`).value === 'pinyin';
+    $(`${mode}-character-field`).hidden = pinyin;
+    $(`${mode}-format-hint`).hidden = !pinyin;
+    $(`${mode}-capitalize-hint`).textContent = pinyin ? '仅拼音的首字母大写，其余字母保持小写' : '勾选后首位固定为大写字母';
+  }
+  $('password-ending-symbol-field').hidden = $('password-format').value !== 'pinyin';
+  const pinyin = $('account-format').value === 'pinyin';
+  const capitalized = $('account-capitalize-first').checked;
+  $('account-symbol-field').hidden = !pinyin && !$('account-symbols').checked;
+  $('account-symbol-label').textContent = pinyin ? '末位符号（随机选 1 个）' : '允许使用的符号';
+  $('account-symbol-hint').textContent = pinyin ? '可只填一个固定符号，也可填多个；请使用半角标点。' : '可自行修改，例如 _ . - @；请勿输入空格。';
   const hasLetters = $('account-upper').checked || $('account-lower').checked;
-  $('account-first-letter').disabled = !hasLetters;
-  $('account-first-letter-row').classList.toggle('unavailable', !hasLetters);
-  $('account-first-letter-hint').textContent = hasLetters ? '适配常见账号格式' : '未选字母，当前允许任意首位';
+  if (capitalized) $('account-first-letter').checked = true;
+  $('account-first-letter').disabled = pinyin || capitalized || !hasLetters;
+  $('account-first-letter-row').hidden = pinyin;
+  $('account-first-letter-row').classList.toggle('unavailable', capitalized || !hasLetters);
+  $('account-first-letter-hint').textContent = capitalized ? '首字母大写已保证字母开头' : hasLetters ? '适配常见账号格式' : '未选字母，当前允许任意首位';
+  $('account-note-text').textContent = pinyin ? '按“拼音 + 数字 + 1 个末位符号”生成。平台允许的字符不同，请按注册要求修改末位符号。' : '每个勾选的字符类型都会包含。平台允许的字符不同，请按注册要求选择。';
 }
 
 function syncCount() {
@@ -68,7 +82,7 @@ function updateNameFields() {
 function markChanged() {
   syncLength();
   syncCount();
-  updateAccountFields();
+  updateGenerationFields();
   $('form-error').hidden = true;
   $('settings-changed').hidden = !state.config || JSON.stringify(readConfig()) === JSON.stringify(state.config);
 }
@@ -119,11 +133,11 @@ function renderResults() {
   $('result-kind-label').textContent = resultLabel(config);
   if (characters) {
     const groups = ['upper', 'lower', 'digits', 'symbols'].filter((key) => config[key]).length;
-    $('result-meta').textContent = `${config.length} 位 · ${groups} 类字符`;
+    $('result-meta').textContent = `${config.length} 位 · ${config.format === 'pinyin' ? '拼音组合' : `${groups} 类字符`}${config.capitalizeFirst ? ' · 首字母大写' : ''}`;
   } else {
     $('result-meta').textContent = config.kind === 'zh' ? `${styleLabels[config.style]} · ${config.nameLength === 3 ? '双字名' : '单字名'}` : config.kind === 'en' ? '名字 + 姓氏' : `${config.digitCount ? `${config.digitCount} 位数字后缀` : '纯英文组合'}`;
   }
-  $('result-subtitle').textContent = password ? '属于你的随机组合，点击即可复制。' : config.mode === 'account' ? '按所选字符随机组合，点击即可复制账号名。' : '给下一个名字，一点意料之外的灵感。';
+  $('result-subtitle').textContent = characters && config.format === 'pinyin' ? '拼音在前，数字居中，最后固定 1 个符号。点击即可复制。' : password ? '属于你的随机组合，点击即可复制。' : config.mode === 'account' ? '按所选字符随机组合，点击即可复制账号名。' : '给下一个名字，一点意料之外的灵感。';
   const fragment = document.createDocumentFragment();
   state.values.forEach((value, index) => {
     const row = document.createElement('div');
@@ -200,7 +214,7 @@ function switchMode(mode) {
   });
   modes.forEach((name) => { $(`${name}-panel`).hidden = mode !== name; });
   $('generate').querySelector('span').textContent = mode === 'password' ? '生成随机密码' : mode === 'account' ? '生成随机账号名' : '生成随机名字';
-  if (mode === 'account') updateAccountFields();
+  if (mode !== 'name') updateGenerationFields();
   if (mode === 'name') updateNameFields();
   // A type change starts a fresh batch, so results and options always agree.
   state.values = [];
@@ -220,11 +234,16 @@ function switchMode(mode) {
 function resetSettings() {
   $('batch-count').value = 5;
   if (state.mode === 'password') {
+    $('password-format').value = 'random';
+    $('password-capitalize-first').checked = false;
+    $('password-ending-symbols').value = '!@#$%&*?_';
     $('password-length').value = 16;
     ['upper', 'lower', 'digits', 'symbols', 'exclude-similar'].forEach((id) => { $(id).checked = true; });
     $('exclude-characters').value = '';
     document.querySelector('.advanced').open = false;
   } else if (state.mode === 'account') {
+    $('account-format').value = 'random';
+    $('account-capitalize-first').checked = false;
     $('account-length').value = 12;
     $('account-upper').checked = false;
     $('account-lower').checked = true;
@@ -233,7 +252,7 @@ function resetSettings() {
     $('account-symbol-characters').value = '_.-';
     $('account-first-letter').checked = true;
     $('account-exclude-similar').checked = true;
-    updateAccountFields();
+    updateGenerationFields();
   } else {
     document.querySelector('input[name="name-kind"][value="zh"]').checked = true;
     $('name-style').value = 'modern';
@@ -244,6 +263,7 @@ function resetSettings() {
     $('name-digits').value = '4';
     updateNameFields();
   }
+  updateGenerationFields();
   syncLength();
   syncCount();
   generate(false);
@@ -259,6 +279,11 @@ document.querySelectorAll('[data-count]').forEach((button) => button.addEventLis
 document.querySelectorAll('.settings input:not(#password-length):not(#length-slider), .settings select').forEach((input) => {
   input.addEventListener('input', () => {
     if (input.name === 'name-kind') updateNameFields();
+    for (const mode of ['password', 'account']) {
+      const upperId = mode === 'password' ? 'upper' : 'account-upper';
+      if (input.id === upperId && !input.checked) $(`${mode}-capitalize-first`).checked = false;
+      if ((input.id === `${mode}-capitalize-first` || input.id === `${mode}-format`) && $(`${mode}-capitalize-first`).checked && $(`${mode}-format`).value === 'random') $(upperId).checked = true;
+    }
     markChanged();
   });
 });
@@ -314,7 +339,7 @@ document.addEventListener('keydown', (event) => {
 });
 syncLength();
 syncCount();
-updateAccountFields();
+updateGenerationFields();
 updateNameFields();
 $('generate').querySelector('span').textContent = '生成随机密码';
 generate(false);
