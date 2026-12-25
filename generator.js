@@ -137,58 +137,49 @@ function generatePinyin({ length, count, excluded, capitalizeFirst, symbolCharac
   const digits = Array.from('0123456789').filter((character) => !excluded.has(character));
   if (!digits.length) throw new Error('数字已被全部排除，请修改排除字符。');
   const symbols = symbolPool(symbolCharacters, label).filter((character) => !excluded.has(character));
-  if (!symbols.length) throw new Error('末位符号已被全部排除，请修改符号或排除字符。');
+  if (!symbols.length) throw new Error('符号已被全部排除，请修改符号或排除字符。');
   const allowed = (value) => Array.from(value).every((character) => !excluded.has(character));
   const syllables = PINYIN_SYLLABLES.filter(allowed);
   const firstSyllables = PINYIN_SYLLABLES.map((syllable) => capitalizeFirst ? syllable[0].toUpperCase() + syllable.slice(1) : syllable).filter(allowed);
-  // Each reachable length records a minimum whole-syllable composition and its capacity.
-  // Reserving the digit block and final symbol bounds this table to at most 62 letters.
-  const maximumPrefix = length - 2;
-  const minimum = Array(maximumPrefix + 1).fill(Infinity);
-  const ways = Array(maximumPrefix + 1).fill(0);
+  // Reserve at least one digit and one symbol; only complete syllables fill letter slots.
+  const maximumLetters = length - 2;
+  const minimum = Array(maximumLetters + 1).fill(Infinity);
   minimum[0] = 0;
-  ways[0] = 1;
-  for (let size = 1; size <= maximumPrefix; size += 1) {
+  for (let size = 1; size <= maximumLetters; size += 1) {
     for (const syllable of syllables) {
       if (syllable.length > size) continue;
-      const candidate = minimum[size - syllable.length] + 1;
-      if (candidate < minimum[size]) {
-        minimum[size] = candidate;
-        ways[size] = ways[size - syllable.length];
-      } else if (Number.isFinite(candidate) && candidate === minimum[size]) {
-        ways[size] += ways[size - syllable.length];
-      }
+      minimum[size] = Math.min(minimum[size], minimum[size - syllable.length] + 1);
     }
   }
-  const desiredPrefix = length - 1 - Math.max(1, Math.round((length - 1) / 3));
-  let prefixLength = 0;
-  let firstChoices = [];
-  for (let size = 1; size <= maximumPrefix; size += 1) {
-    const choices = firstSyllables.filter((syllable) => syllable.length <= size && Number.isFinite(minimum[size - syllable.length]));
-    if (choices.length && (!prefixLength || Math.abs(size - desiredPrefix) < Math.abs(prefixLength - desiredPrefix))) {
-      prefixLength = size;
-      firstChoices = choices;
-    }
+  const allocations = [];
+  for (let letterCount = 1; letterCount <= maximumLetters; letterCount += 1) {
+    const firstChoices = firstSyllables.filter((syllable) => syllable.length <= letterCount && Number.isFinite(minimum[letterCount - syllable.length]));
+    if (firstChoices.length) allocations.push({ letterCount, firstChoices });
   }
-  if (!prefixLength) throw new Error('当前长度和排除字符无法组成完整拼音，请增加长度或放宽排除字符。');
-  const syllableCount = Math.min(...firstChoices.map((syllable) => minimum[prefixLength - syllable.length] + 1));
-  firstChoices = firstChoices.filter((syllable) => minimum[prefixLength - syllable.length] + 1 === syllableCount);
-  const digitCount = length - prefixLength - 1;
-  const prefixCapacity = firstChoices.reduce((sum, syllable) => sum + ways[prefixLength - syllable.length], 0);
-  const capacity = prefixCapacity * (digits.length ** digitCount) * symbols.length;
+  if (!allocations.length) throw new Error('当前长度和排除字符无法组成完整拼音，请增加长度或放宽排除字符。');
+  const balanced = allocations.filter(({ letterCount }) => letterCount >= Math.max(1, Math.ceil(length / 2) - 1) && letterCount <= Math.floor(length * 0.8));
+  const choices = balanced.length ? balanced : allocations;
   return uniqueValues(() => {
-    let prefix = pick(firstChoices);
-    let remaining = prefixLength - prefix.length;
+    const { letterCount, firstChoices } = pick(choices);
+    const first = pick(firstChoices);
+    const chunks = [];
+    let remaining = letterCount - first.length;
     while (remaining > 0) {
-      const choices = syllables.filter((syllable) => syllable.length <= remaining && minimum[remaining - syllable.length] + 1 === minimum[remaining]);
-      const next = pick(choices);
-      prefix += next;
+      const next = pick(syllables.filter((syllable) => syllable.length <= remaining && minimum[remaining - syllable.length] + 1 === minimum[remaining]));
+      chunks.push(next);
       remaining -= next.length;
     }
-    let digitBlock = '';
-    for (let index = 0; index < digitCount; index += 1) digitBlock += pick(digits);
-    return prefix + digitBlock + pick(symbols);
-  }, count, label, capacity);
+    const nonLetterCount = length - letterCount;
+    const symbolCount = 1 + secureRandomInteger(Math.min(3, nonLetterCount - 1));
+    for (let index = 0; index < nonLetterCount - symbolCount; index += 1) chunks.push(pick(digits));
+    for (let index = 0; index < symbolCount; index += 1) chunks.push(pick(symbols));
+    // Keep the initial syllable intact; shuffle whole syllables and individual nonletters.
+    for (let index = chunks.length - 1; index > 0; index -= 1) {
+      const swapIndex = secureRandomInteger(index + 1);
+      [chunks[index], chunks[swapIndex]] = [chunks[swapIndex], chunks[index]];
+    }
+    return first + chunks.join('');
+  }, count, label);
 }
 
 function uniqueValues(create, count, label, capacity = Infinity) {
