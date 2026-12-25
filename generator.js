@@ -170,15 +170,16 @@ function generatePinyin({ length, count, excluded, capitalizeFirst, symbolCharac
       remaining -= next.length;
     }
     const nonLetterCount = length - letterCount;
-    const symbolCount = 1 + secureRandomInteger(Math.min(3, nonLetterCount - 1));
+    const symbolCount = 1 + secureRandomInteger(Math.min(2, nonLetterCount - 1));
     for (let index = 0; index < nonLetterCount - symbolCount; index += 1) chunks.push(pick(digits));
-    for (let index = 0; index < symbolCount; index += 1) chunks.push(pick(symbols));
-    // Keep the initial syllable intact; shuffle whole syllables and individual nonletters.
+    let suffix = '';
+    for (let index = 0; index < symbolCount; index += 1) suffix += pick(symbols);
+    // Keep the initial syllable intact; mix remaining syllables/digits before the symbol suffix.
     for (let index = chunks.length - 1; index > 0; index -= 1) {
       const swapIndex = secureRandomInteger(index + 1);
       [chunks[index], chunks[swapIndex]] = [chunks[swapIndex], chunks[index]];
     }
-    return first + chunks.join('');
+    return first + chunks.join('') + suffix;
   }, count, label);
 }
 

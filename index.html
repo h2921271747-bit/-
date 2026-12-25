@@ -8,8 +8,8 @@
   <title>让我看看怎么个事 · 随机密码、账号名与名字生成器</title>
   <link rel="icon" href="./brand-cat.jpg" type="image/jpeg">
   <link rel="apple-touch-icon" href="./brand-cat.jpg">
-  <link rel="stylesheet" href="./style.css?v=20261225-pinyin2">
-  <script type="module" src="./app.js?v=20261225-pinyin2"></script>
+  <link rel="stylesheet" href="./style.css?v=20261225-pinyin3">
+  <script type="module" src="./app.js?v=20261225-pinyin3"></script>
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -48,7 +48,7 @@
       <aside class="settings card">
         <div class="card-heading"><h2>生成设置</h2><button class="text-button" id="reset-settings">恢复默认</button></div>
         <div id="password-panel" role="tabpanel" aria-labelledby="password-tab">
-          <div class="field"><label for="password-format">生成方式</label><select id="password-format" aria-describedby="password-format-hint"><option value="random">随机字符</option><option value="pinyin">拼音 + 数字 + 符号</option></select><p id="password-format-hint" class="input-hint" hidden>保留完整拼音音节，数字和符号的数量、位置随机变化，总长度不变。</p></div>
+          <div class="field"><label for="password-format">生成方式</label><select id="password-format" aria-describedby="password-format-hint"><option value="random">随机字符</option><option value="pinyin">拼音 + 数字 + 符号</option></select><p id="password-format-hint" class="input-hint" hidden>拼音与数字随机混合，最后随机追加 1–2 个符号，总长度不变。</p></div>
           <div class="field length-field"><div class="field-heading"><label for="password-length">密码长度</label><div class="length-number"><input id="password-length" type="number" min="4" max="64" value="16" inputmode="numeric"><span>位</span></div></div><input id="length-slider" aria-label="密码长度滑块" type="range" min="4" max="64" value="16"><div class="range-labels"><span>4 位</span><span>64 位</span></div><div class="preset-row" aria-label="常用密码长度"><button data-length="12">12 位</button><button class="selected" data-length="16">16 位</button><button data-length="24">24 位</button><button data-length="32">32 位</button></div></div>
           <fieldset class="field character-field" id="password-character-field"><legend>包含字符</legend><div class="character-grid">
             <label class="character-option"><input type="checkbox" id="upper" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>ABC</b><small>大写字母</small></span></label>
@@ -56,13 +56,13 @@
             <label class="character-option"><input type="checkbox" id="digits" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>123</b><small>数字</small></span></label>
             <label class="character-option"><input type="checkbox" id="symbols" checked><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>#$&</b><small>特殊符号</small></span></label>
           </div></fieldset>
-          <div class="field account-symbol-field" id="password-ending-symbol-field" hidden><label for="password-ending-symbols">允许使用的符号</label><input class="text-input" id="password-ending-symbols" value="!@#$%&amp;*?_" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="password-ending-symbol-hint"><p id="password-ending-symbol-hint" class="input-hint">从这些半角符号中随机抽取，数量与位置随每个结果变化。</p></div>
+          <div class="field account-symbol-field" id="password-ending-symbol-field" hidden><label for="password-ending-symbols">末尾符号（随机 1–2 个）</label><input class="text-input" id="password-ending-symbols" value="!@#$%&amp;*?_" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="password-ending-symbol-hint"><p id="password-ending-symbol-hint" class="input-hint">从这些半角符号中随机选 1–2 个，放在结尾。</p></div>
           <label class="switch-row"><span>首字母大写<small id="password-capitalize-hint">勾选后首位固定为大写字母</small></span><input type="checkbox" id="password-capitalize-first" class="switch"></label>
           <label class="switch-row"><span>排除易混淆字符<small>如 I、l、1、O、o、0</small></span><input type="checkbox" id="exclude-similar" class="switch" checked></label>
           <details class="advanced"><summary>自定义排除字符</summary><label for="exclude-characters" class="sr-only">要排除的字符</label><input class="text-input" id="exclude-characters" maxlength="128" placeholder="输入不想出现的字符，如 @ / &quot;"><p>这里的字符不会出现在新密码中。</p></details>
         </div>
         <div id="account-panel" role="tabpanel" aria-labelledby="account-tab" hidden>
-          <div class="field"><label for="account-format">生成方式</label><select id="account-format" aria-describedby="account-format-hint"><option value="random">随机字符</option><option value="pinyin">拼音 + 数字 + 符号</option></select><p id="account-format-hint" class="input-hint" hidden>保留完整拼音音节，数字和符号的数量、位置随机变化，总长度不变。</p></div>
+          <div class="field"><label for="account-format">生成方式</label><select id="account-format" aria-describedby="account-format-hint"><option value="random">随机字符</option><option value="pinyin">拼音 + 数字 + 符号</option></select><p id="account-format-hint" class="input-hint" hidden>拼音与数字随机混合，最后随机追加 1–2 个符号，总长度不变。</p></div>
           <div class="field length-field"><div class="field-heading"><label for="account-length">账号名长度</label><div class="length-number"><input id="account-length" type="number" min="4" max="64" value="12" inputmode="numeric"><span>位</span></div></div><input id="account-length-slider" aria-label="账号名长度滑块" type="range" min="4" max="64" value="12"><div class="range-labels"><span>4 位</span><span>64 位</span></div><div class="preset-row" aria-label="常用账号名长度"><button data-account-length="8">8 位</button><button class="selected" data-account-length="12">12 位</button><button data-account-length="16">16 位</button><button data-account-length="20">20 位</button></div></div>
           <fieldset class="field character-field" id="account-character-field"><legend>包含字符</legend><div class="character-grid">
             <label class="character-option"><input type="checkbox" id="account-upper"><span class="check-box"><svg><use href="#i-check"/></svg></span><span><b>ABC</b><small>大写字母</small></span></label>

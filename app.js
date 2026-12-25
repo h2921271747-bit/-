@@ -1,4 +1,4 @@
-import { generatePasswords, generateNames, generateAccounts } from './generator.js?v=20261225-pinyin2';
+import { generatePasswords, generateNames, generateAccounts } from './generator.js?v=20261225-pinyin3';
 
 const $ = (id) => document.getElementById(id);
 const state = { mode: 'password', values: [], config: null, hidden: false, toastTimer: null };
@@ -54,15 +54,15 @@ function updateGenerationFields() {
   const pinyin = $('account-format').value === 'pinyin';
   const capitalized = $('account-capitalize-first').checked;
   $('account-symbol-field').hidden = !pinyin && !$('account-symbols').checked;
-  $('account-symbol-label').textContent = '允许使用的符号';
-  $('account-symbol-hint').textContent = pinyin ? '从这些半角符号中随机抽取，数量与位置随每个结果变化。' : '可自行修改，例如 _ . - @；请勿输入空格。';
+  $('account-symbol-label').textContent = pinyin ? '末尾符号（随机 1–2 个）' : '允许使用的符号';
+  $('account-symbol-hint').textContent = pinyin ? '从这些半角符号中随机选 1–2 个，放在结尾。' : '可自行修改，例如 _ . - @；请勿输入空格。';
   const hasLetters = $('account-upper').checked || $('account-lower').checked;
   if (capitalized) $('account-first-letter').checked = true;
   $('account-first-letter').disabled = pinyin || capitalized || !hasLetters;
   $('account-first-letter-row').hidden = pinyin;
   $('account-first-letter-row').classList.toggle('unavailable', capitalized || !hasLetters);
   $('account-first-letter-hint').textContent = capitalized ? '首字母大写已保证字母开头' : hasLetters ? '适配常见账号格式' : '未选字母，当前允许任意首位';
-  $('account-note-text').textContent = pinyin ? '拼音、数字与符号混合生成。平台允许的字符不同，请按注册要求修改允许使用的符号。' : '每个勾选的字符类型都会包含。平台允许的字符不同，请按注册要求选择。';
+  $('account-note-text').textContent = pinyin ? '拼音与数字随机混合，符号仅在最后 1–2 位。平台允许的字符不同，请按注册要求选择符号。' : '每个勾选的字符类型都会包含。平台允许的字符不同，请按注册要求选择。';
 }
 
 function syncCount() {
@@ -137,7 +137,7 @@ function renderResults() {
   } else {
     $('result-meta').textContent = config.kind === 'zh' ? `${styleLabels[config.style]} · ${config.nameLength === 3 ? '双字名' : '单字名'}` : config.kind === 'en' ? '名字 + 姓氏' : `${config.digitCount ? `${config.digitCount} 位数字后缀` : '纯英文组合'}`;
   }
-  $('result-subtitle').textContent = characters && config.format === 'pinyin' ? '数字与符号的数量、位置随机变化，点击即可复制。' : password ? '属于你的随机组合，点击即可复制。' : config.mode === 'account' ? '按所选字符随机组合，点击即可复制账号名。' : '给下一个名字，一点意料之外的灵感。';
+  $('result-subtitle').textContent = characters && config.format === 'pinyin' ? '拼音与数字随机混合，最后追加 1–2 个符号。点击即可复制。' : password ? '属于你的随机组合，点击即可复制。' : config.mode === 'account' ? '按所选字符随机组合，点击即可复制账号名。' : '给下一个名字，一点意料之外的灵感。';
   const fragment = document.createDocumentFragment();
   state.values.forEach((value, index) => {
     const row = document.createElement('div');
